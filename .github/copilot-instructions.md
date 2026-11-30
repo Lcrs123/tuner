@@ -1,112 +1,99 @@
-# Guitar Tuner - Copilot Instructions
+# Guitar Tuner - Capacitor Android App
 
 ## Project Overview
 
-This is a vanilla JavaScript guitar tuner PWA that uses the Web Audio API to detect pitch from the microphone. The application runs entirely in the browser with no build step.
+This is a vanilla JavaScript guitar tuner PWA converted to an Android app using Capacitor. The app uses Web Audio API to detect pitch from the microphone.
 
 ## Architecture
 
-### Core Components
+### Core Files
+- **www/main.js** - Audio processing with autocorrelation algorithm
+- **www/main.css** - Complete styling
+- **www/index.html** - PWA manifest and UI
+- **www/manifest.json** - PWA configuration
+- **capacitor.config.json** - Capacitor configuration
 
-**main.js** - Single-file application containing:
-- **Audio Processing Pipeline**: Microstream → AudioContext → AnalyserNode → Autocorrelation Algorithm
-- **Pitch Detection**: Autocorrelation algorithm with parabolic interpolation for sub-sample precision
-- **Frequency Smoothing**: Moving average with weighted samples (window size 8)
-- **Note Conversion**: Logarithmic frequency-to-note mapping based on A4=440Hz reference
-- **UI Updates**: `requestAnimationFrame` loop for smooth real-time display
+### Audio Pipeline
+1. Microstream -> AudioContext -> AnalyserNode -> Autocorrelation
+2. Parabolic interpolation for sub-sample frequency precision
+3. Weighted moving average smoothing (window size 8)
+4. Logarithmic frequency-to-note mapping (A4=440Hz reference)
 
-**main.css** - Complete styling with gradient backgrounds and responsive layout
+## Build & Development
 
-**manifest.json** - PWA configuration for installation on mobile devices
+### Prerequisites
+- Node.js and npm
+- Android SDK (for APK builds)
+- Android Studio (recommended)
 
-## Key Implementation Details
+### Setup
+`bash
+# Install Capacitor
+npm install @capacitor/cli @capacitor/android
 
-### Autocorrelation Algorithm
-Located in `main.js`, lines ~77-119:
-1. Calculates RMS to filter weak signals (< 0.01 threshold)
-2. Finds amplitude zero-crossings to define correlation range
-3. Computes autocorrelation across the buffer
-4. Uses parabolic interpolation for sub-sample frequency precision
-5. Returns `sampleRate / T0` where T0 is the peak position
+# Sync web to Android platform
+npx cap sync android
 
-### Frequency-to-Note Conversion
-Lines ~54-66:
-```javascript
-// Reference: C0 = A4 * 2^(-4.75) where A4 = 440Hz
-const C0 = 440 * Math.pow(2, -4.75);
-const h = Math.round(12 * Math.log2(frequency / C0));
-const octave = Math.floor(h / 12);
-const n = h % 12;
-```
+# Open in Android Studio
+npx cap open android
 
-### Pitch Smoothing
-Lines ~26-42:
-- Weighted moving average where recent samples have higher weight
-- Weight formula: `weight = (i + 1) / frequencyHistory.length`
-- Window size controlled by `SMOOTHING_WINDOW = 8`
+# Build APK
+npx cap build android
+`
 
-### Cents Calculation
-Lines ~153-154:
-```javascript
-const cents = Math.round(1200 * Math.log2(smoothedPitch / lastKnownNote.expectedFreq));
-```
+## Configuration
+
+### capacitor.config.json
+`json
+{
+  "appId": "io.lucastuner.guitartuner",
+  "appName": "GuitarTuner",
+  "webDir": "www"
+}
+`
+
+### AndroidManifest.xml
+- RECORD_AUDIO permission for microphone access
+- INTERNET permission for PWA features
 
 ## Development Workflow
 
-### Running the Application
-No build step required. Open `index.html` directly in a modern browser:
-- Chrome, Firefox, or Edge (latest versions)
-- Requires microphone access permission
-- Best tested on desktop due to microphone handling differences
+1. **Edit web assets** in www/ directory
+2. **Sync changes** to Android: 
+npx cap sync android
+3. **Test** on device or emulator
+4. **Build APK**: 
+npx cap build android
 
-### Testing Guidelines
-- Test with actual stringed instruments (guitar, bass, violin)
-- Test with vocal notes
-- Test edge cases: no sound, very quiet sound, very loud sound
-- Test on different browsers for AudioContext compatibility
-- Test PWA installation on mobile devices
+## Platform-Specific Notes
 
-### Browser Compatibility
-- Requires Web Audio API support
-- Requires MediaDevices API for microphone access
-- PWA features require HTTPS or localhost for installation prompts
+### Icons
+Multiple sizes in www/ for different platforms (72px, 87px, 114px, 120px, 152px, 180px, 192px, 512px)
 
-## Code Conventions
+### Audio Permissions
+Android runtime permission required. Requested when user clicks "Start Listening".
 
-### Variable Naming
-- `isListening` - boolean state for active microphone access
-- `lastKnownFrequency` / `lastKnownNote` - cached values for display stability
-- `frequencyHistory` - array of recent frequency samples for smoothing
+### Build Variants
+- Debug: Development builds
+- Release: Optimized production builds
 
-### Algorithm Constants
-- `SMOOTHING_WINDOW = 8` - number of samples for moving average
-- `HOLD_DURATION = 2000` - milliseconds to hold last detected pitch
-- `fftSize = 2048` - FFT buffer size for audio analysis
+## Testing
 
-### UI States
-- **In Tune**: |cents| < 5 (displayed in teal with "In Tune!" message)
-- **Sharp**: cents > 5 (displayed in red with positive cents value)
-- **Flat**: cents < -5 (displayed in amber with negative cents value)
+- Test on actual devices (emulators may have audio limitations)
+- Verify microphone permission flow
+- Test edge cases: no sound, quiet/loud sound
 
-## Extending the Application
+## Troubleshooting
 
-### Adding Guitar String Detection
-The current implementation shows any detected pitch. To add specific string detection:
-1. Define standard tuning frequencies: E2=82.41, A2=110, E3=164.81, B3=246.94, E4=329.63, B4=493.88
-2. Map detected frequency to nearest string
-3. Display string name alongside note
+### Common Issues
+- "No such module": Run 
+npx cap install @capacitor/cli @capacitor/android
+- Permission denied: Check AndroidManifest.xml has RECORD_AUDIO
+- Build failures: Run 
+npx cap sync android to regenerate platform files
 
-### Improving Pitch Accuracy
-- Increase `fftSize` for better frequency resolution (tradeoff: more CPU)
-- Adjust `SMOOTHING_WINDOW` for more/less smoothing
-- Tune autocorrelation thresholds based on use case
+## Resources
 
-### Adding Chromatic Display
-- Extend note display to show which notes are active
-- Use frequency histogram to show all detected pitches
-- Visual feedback for multiple-string tuning
-
-### Supporting Other Instruments
-- Piano: use audio input with different frequency range
-- Bass guitar: detect lower frequency range (E1=41.20 Hz minimum)
-- Violin: detect higher frequency range (up to E7=2637 Hz)
+- [Capacitor Docs](https://capacitorjs.com/docs)
+- [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
+- [Autocorrelation](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_AudioContext#pitch_detection)
