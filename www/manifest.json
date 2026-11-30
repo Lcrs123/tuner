@@ -1,0 +1,57 @@
+{
+  "name": "Guitar Tuner",
+  "short_name": "Tuner",
+  "description": "Guitar tuning tool",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#667eea",
+  "theme_color": "#667eea",
+  "orientation": "portrait",
+  "icons": [
+    {
+        "src": "./icon-72.png",
+        "type": "image/png",
+        "sizes": "72x72"
+      },
+      {
+        "src": "./icon-76.png",
+        "type": "image/png",
+        "sizes": "76x76"
+      },
+      {
+        "src": "./icon-87.png",
+        "type": "image/png",
+        "sizes": "87x87"
+      },
+      {
+        "src": "./icon-114.png",
+      "type": "image/png",
+        "sizes": "114x114"
+      },
+      {
+        "src": "./icon-120.png",
+        "type": "image/png",
+        "sizes": "120x120"
+      },
+      {
+        "src": "./icon-152.png",
+        "type": "image/png",
+        "sizes": "152x152"
+      },
+      {
+        "src": "./icon-180.png",
+        "type": "image/png",
+        "sizes": "180x180"
+      },
+      {
+        "src": "./icon-192.png",
+        "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+        "src": "./icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
